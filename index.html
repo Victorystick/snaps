@@ -91,6 +91,12 @@ html, body {
   color: #666;
 }
 
+#song p .direction {
+  color: #767676;
+  font-size: 0.85em;
+  font-style: italic;
+}
+
 h1 {
   margin-bottom: 0;
 }
@@ -335,7 +341,20 @@ function showSong({name, melody, text}) {
   songView.style.display = '';
   songView.querySelector('h2').textContent = name;
   songView.querySelector('.melody').textContent = melody;
-  songView.querySelector('p').textContent = text;
+  const lyrics = songView.querySelector('p');
+  lyrics.replaceChildren();
+  // Bracketed parts like [banka i bordet] are directions, not lyrics.
+  text.split(/(\[[^\]]*\])/).forEach(part => {
+    if (!part) return;
+    if (part.startsWith('[') && part.endsWith(']')) {
+      const direction = document.createElement('span');
+      direction.className = 'direction';
+      direction.textContent = part.slice(1, -1);
+      lyrics.appendChild(direction);
+    } else {
+      lyrics.appendChild(document.createTextNode(part));
+    }
+  });
   backButton.classList.remove('hidden');
   document.title = name + ' – Segersvärds Sånghäfte';
   window.scrollTo(0, 0);
