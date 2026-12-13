@@ -195,6 +195,47 @@ li a:hover, li a:focus-visible {
 .hidden {
   visibility: hidden;
 }
+
+.pitch {
+  display: flex;
+  gap: 8px;
+  padding: 10px 20px 0;
+}
+
+.pitch[hidden] {
+  display: none;
+}
+
+.pitch button {
+  align-items: center;
+  background: white;
+  border: 1px solid #d42426;
+  border-radius: 18px;
+  color: #d42426;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 14px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+}
+
+.pitch button:hover, .pitch button:focus-visible {
+  background: #f3e6e6;
+  outline: none;
+}
+
+.pitch button.playing {
+  background: #d42426;
+  color: white;
+}
+
+.pitch svg {
+  fill: currentColor;
+  height: 18px;
+  width: 18px;
+}
 </style>
 </head>
 <body>
@@ -212,100 +253,207 @@ li a:hover, li a:focus-visible {
   <div id='song' style="display:none">
     <h2></h2>
     <span class="melody"></span>
+    <div class="pitch">
+      <button type="button" id="play-note">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+        <span>Startton <b></b></span>
+      </button>
+      <button type="button" id="play-chord">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3v12.5a3.5 3.5 0 1 1-2-3.16V7h-9v10.5A3.5 3.5 0 1 1 8 14.34V3h13z"/></svg>
+        <span>Ackord <b></b></span>
+      </button>
+    </div>
     <p></p>
   </div>
   <div class="slogan">Underlättar julaftonar sedan Vilan 2014</div>
 </div>
 <script>
+// key: the key to sing in ("F", "Bb", "Am"); note: the first sung note ("C4").
+// Keys are picked so a mixed group can sing comfortably (roughly A3–D5).
 const songs = [
   {
   "name": "Den som spar han har",
   "melody": "Nu är glada julen slut",
+  "key": "F",
+  "note": "C4",
   "text": "Om man bara tar en smutt, smutt, smutt\nUtav denna lilla hutt, hutt, hutt\nHar man ganska mycket kvar\nMen se den som spar han har\nInte särskilt roligt"
   },
   {
   "name": "Dominoeffekten",
   "melody": "Nu har vi ljus här i vårt hus",
+  "key": "G",
+  "note": "D4",
   "text": "Ta dej ett rus! Drick vad som bju's!\nUnna dej några droppar spiritus!\nNär du blir sned, ställ dej på led!\nFölj julens sed!\nNär vi ställt oss hela tjocka släkten,\nska vi leka dominoeffekten:\nfaller far, faller farfars far,\nfaller du och ja, faller alla."
   },
   {
   "name": "Julesnapsen",
   "melody": "Jungfru, jungfru, jungfru, jungfru skär",
+  "key": "G",
+  "note": "D4",
   "text": "Jule-snapsen kommit på vårt bord,\ntöm nu lilla supen, käpprätt ner i strupen.\nHelan för de stora, halvan för de små, \nskynda på, skynda på, nu skall alkoholet gå.\n[svälj först och sjung sedan]\n|: För ha, ha, ha, det gick ju så bra \nför Mauritz, Casper, Xander\nMonalisa å jag :|"
   },
   {
   "name": "Julkalaset",
   "melody": "Gläns över sjö och strand",
+  "key": "F",
+  "note": "C4",
   "text": "Gläns över bord och fat\npärlan den kära\ndu som till julemat\nkräves att tära.\nPärlan i bättre hem\ntages med fart och kläm.\nBlandas till underbart julrus kalaset\nskåla med härligt klar pärla i glaset!"
   },
   {
-  "name": "Julsnapsvisa",
+  "name": "Den svenska julen",
   "melody": "En sockerbagare",
-  "text": "Den svenska julen har så många smaker\nsom sill och skinka och pepparkaker.\nOch glöm sen inte all kryddad sprit.\nFör svenska julen är sällan vit!\n\nSå skön som liljan är uppå sin stängel\nstår supen där som en långbent ängel.\nOch härligt iskall och upphälld nyss\nså smakar den som en änglakyss."
+  "key": "F",
+  "note": "C4",
+  "text": "Den svenska julen har så många smaker\nsom sill och skinka och pepparkaker.\nOch glöm sen inte all kryddad sprit.\nFör svenska julen är sällan vit!"
+  },
+  {
+  "name": "Änglakyss",
+  "melody": "En sockerbagare",
+  "key": "F",
+  "note": "C4",
+  "text": "Så skön som liljan är uppå sin stängel\nstår supen där som en långbent ängel.\nOch härligt iskall och upphälld nyss\nså smakar den som en änglakyss."
   },
   {
   "name": "Morsgrisar",
   "melody": "Morsgrisar är vi allihopa",
+  "key": "G",
+  "note": "D4",
   "text": "Morsgrisar små skall inte supa\nför de stupa\nallihupa.\nVi vill ha brännvin hällt med skupa\ni vår djupa\nstrupa.\nNu med, [supen tas]\noch nu med. [shupen tas]\nNu med, [tupen shnaas]\noch nu med. [schnaapsch]"
   },
   {
   "name": "Nu är det jul igen",
   "melody": "Nu är det jul igen",
+  "key": "F",
+  "note": "C4",
   "text": "Nu är det jul igen,\noch nu är det kul min vän,\nför under jul ska vi ej torka.\nNej under julens helg\nska man ha en butelj,\nsom aldrig nånsin man får korka.\n\nFör julen vi i kväll,\ntar glaset med ett »hell»,\noch det bör höras till Mallorca,\natt det är jul igen,\nnu är det kul, min vän,\nför halsen den får inte torka."
-  },
-  {
-  "name": "Nu har vi sprit",
-  "melody": "Nu har vi ljus här i vårt hus",
-  "text": "Nu har vi sprit, brunröd och vit\nsnapsar på bordet\nhopp-tra-la-la-hick!\nFlaskor i ring dansar omkring,\ndansar omkring.\nNäsan lyser röd och grann i centrum\novanför det hål, som skall bli väntrum\nför den nubbe, som varje snubbe,\npå denna julfest vill ha."
   },
   {
   "name": "Ser du stjärnan",
   "melody": "When You Wish Upon a Star",
+  "key": "C",
+  "note": "G3",
   "text": "Ser du stjärnan i det blå?\nTa en sup så ser du två.\nTar du mera, ser du flera\nstjärnor små."
   },
   {
   "name": "Staffansvisan",
   "melody": "Staffan var en stalledräng",
+  "key": "F",
+  "note": "F4",
   "text": "Staffan var en stalledräng\nmen inte någon stjärna.\nHan gilla' inte att gå hem\ndit gick han inte gärna.\n\"Ingen dager synes än\ndärför stannar jag till fem,\"\nsa Staffan."
   },
   {
   "name": "Stopp en stund",
   "melody": "Räven raskar över isen",
+  "key": "G",
+  "note": "D4",
   "text": "Stopp en stund med skratt och pratet.\nKniv och gaffel lägg på fatet.\nSeden är, att så här\nman handskas med destillatet.\n\nMan lyfter glaset med höger hand\noch trycker läpparna mot dess rand.\nMan dricker ur och grinar sur\noch väntar på resultatet."
   },
   {
   "name": "Tipp-Tapp",
   "melody": "Tomtarnas julnatt",
+  "key": "D",
+  "note": "A3",
   "text": "Alla sova, tyst det är i huset, tyst i huset.\nFarmor snarkar, sover av sig ruset, av sig ruset.\nTipp, tapp, tipp, tapp,\ntippetippetipp, tapp,\ntipp, tipp, tapp.\n\nRäven raskar, raskar över taken, över taken.\nGröna tomtar håller mamma vaken, mamma vaken.\nTipp, tapp, tipp, tapp,\ntippetippetipp, tapp,\ntipp, tipp, tapp."
   },
   {
     "name": "En kopparslagare",
     "melody": "En sockerbagare",
+    "key": "F",
+    "note": "C4",
     "text": "En kopparslagare här bor i staden.\nHan får nog jobb under morgondagen.\nVi tar en nubbe, ja fler ändå,\nså han får pannor att banka på.",
   },
   {
     "name": "O helga sup",
     "melody": "O helga natt",
+    "key": "Bb",
+    "note": "D4",
     "text": "O helga sup, o helga sup för magen\ndå gudagåvan i strupen slank ned.\nTill för att läka inre brott, så ta en\nså att den kommer in i minsta led.\nOch mörkrets stråle går igenom tarmen,\noch värmer upp de vägar som den tar.\n\nSup, fall nu neder,\noch hälsa glatt min mage.\nO, helga sup, du värme åt mig gav.\nO, helga sup, du lycklig värme gav!",
   },
   {
     "name": "Fordom odlade man",
     "melody": "Vintern rasar",
+    "key": "F",
+    "note": "C4",
     "text": "Fordom odlade man vindruvsranka,\nav dess saft man gjorde ädelt vin.\nNu man pressa saften ur en planka,\ndoftande av äkta terpentin.\nHöj din bägare, O broder, syster,\nlåt den svenska skogen rinna kall,\nnedför strupen och om du är dyster,\nlåt oss supa upp en liten tall.",
   },
   {
     "name": "Svärmor i Volgasjön",
     "melody": "La Paloma",
+    "key": "G",
+    "note": "D4",
     "text": "En gång, då vi dränkte svärmor i Volgasjön\n[Banka i bordet]\nVi skrek... kärringjävel be nu din sista bön\n[Banka i bordet]\nHon flöt... så vi kasta sten på 'na tills hon sjönk\nBlubb, blubb, blubb, blubb\nSKÅL!",
   },
   {
     "name": "Tänk om jag hade lilla nubben",
     "melody": "Hej tomtegubbar",
+    "key": "F",
+    "note": "C4",
     "text": "|: Tänk om jag hade lilla nubben\npå ett snöre i halsen, :|\njag skulle dra den upp och ner\nså att det kändes som många fler.\nTänk om jag hade lilla nubben\npå ett snöre i halsen!",
   },
 ];
 
-songs.sort((a, b) => a.name.localeCompare(b.name));
+songs.sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+
+// --- Pitch playback (Web Audio, no files) ---
+const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+// "C#4" / "Bb3" -> MIDI number
+function midi(note) {
+  const [, letter, accidental, octave] = note.match(/^([A-G])([#b]?)(-?\d)$/);
+  return 12 * (+octave + 1) + SEMITONES[letter] + (accidental === '#' ? 1 : accidental === 'b' ? -1 : 0);
+}
+
+const frequency = m => 440 * Math.pow(2, (m - 69) / 12);
+const displayNote = name => name.replace(/\d+$/, '').replace('b', '♭').replace('#', '♯');
+const displayKey = key => key.endsWith('m') ? displayNote(key.slice(0, -1)) + '-moll' : displayNote(key) + '-dur';
+
+// Tonic triad of the key, rooted in the octave from G3 up to F#4 so it sits in the singing range.
+function chord(key) {
+  const minor = key.endsWith('m');
+  let root = midi((minor ? key.slice(0, -1) : key) + '3');
+  if (root < midi('G3')) root += 12;
+  return [root, root + (minor ? 3 : 4), root + 7];
+}
+
+let audio;
+function tone(m, start, length) {
+  const t = audio.currentTime + start;
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.25, t + 0.04);
+  gain.gain.setTargetAtTime(0, t + length - 0.3, 0.12);
+  gain.connect(audio.destination);
+  // A sine with a little octave overtone: soft and organ-like.
+  [[1, 1], [2, 0.15]].forEach(([multiple, level]) => {
+    const osc = audio.createOscillator();
+    const partial = audio.createGain();
+    osc.frequency.value = frequency(m) * multiple;
+    partial.gain.value = level;
+    osc.connect(partial).connect(gain);
+    osc.start(t);
+    osc.stop(t + length + 0.5);
+  });
+}
+
+function play(button, notes) {
+  // iOS mutes Web Audio when the ringer switch is off unless we ask for playback.
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  const length = 1.8;
+  // Notes of a chord start slightly apart, like a gentle strum.
+  notes.forEach((m, i) => tone(m, i * 0.06, length));
+  button.classList.add('playing');
+  clearTimeout(button.playingTimer);
+  button.playingTimer = setTimeout(() => button.classList.remove('playing'), length * 1000);
+}
+
+const pitchBar = document.querySelector('.pitch');
+const noteButton = document.querySelector('#play-note');
+const chordButton = document.querySelector('#play-chord');
+let currentPitch;
+noteButton.addEventListener('click', () => play(noteButton, [midi(currentPitch.note)]));
+chordButton.addEventListener('click', () => play(chordButton, chord(currentPitch.key)));
 
 const list = document.querySelector('#song-list');
 const songView = document.querySelector('#song');
@@ -336,11 +484,19 @@ function showList() {
   window.scrollTo(0, listScroll.y);
 }
 
-function showSong({name, melody, text}) {
+function showSong({name, melody, key, note, text}) {
   list.style.display = 'none';
   songView.style.display = '';
   songView.querySelector('h2').textContent = name;
   songView.querySelector('.melody').textContent = melody;
+  currentPitch = key && note ? { key, note } : null;
+  pitchBar.hidden = !currentPitch;
+  if (currentPitch) {
+    noteButton.querySelector('b').textContent = displayNote(currentPitch.note);
+    noteButton.setAttribute('aria-label', 'Spela starttonen ' + displayNote(currentPitch.note));
+    chordButton.querySelector('b').textContent = displayKey(currentPitch.key);
+    chordButton.setAttribute('aria-label', 'Spela ackordet ' + displayKey(currentPitch.key));
+  }
   const lyrics = songView.querySelector('p');
   lyrics.replaceChildren();
   // Bracketed parts like [banka i bordet] are directions, not lyrics.
