@@ -304,7 +304,14 @@ const songs = [
   "melody": "En sockerbagare",
   "key": "F",
   "note": "C4",
-  "text": "Den svenska julen har så många smaker\nsom sill och skinka och pepparkaker.\nOch glöm sen inte all kryddad sprit.\nFör svenska julen är sällan vit!\n\nSå skön som liljan är uppå sin stängel\nstår supen där som en långbent ängel.\nOch härligt iskall och upphälld nyss\nså smakar den som en änglakyss."
+  "text": "Den svenska julen har så många smaker\nsom sill och skinka och pepparkaker.\nOch glöm sen inte all kryddad sprit.\nFör svenska julen är sällan vit!"
+  },
+  {
+  "name": "Änglakyss",
+  "melody": "En sockerbagare",
+  "key": "F",
+  "note": "C4",
+  "text": "Så skön som liljan är uppå sin stängel\nstår supen där som en långbent ängel.\nOch härligt iskall och upphälld nyss\nså smakar den som en änglakyss."
   },
   {
   "name": "Morsgrisar",
@@ -319,13 +326,6 @@ const songs = [
   "key": "F",
   "note": "C4",
   "text": "Nu är det jul igen,\noch nu är det kul min vän,\nför under jul ska vi ej torka.\nNej under julens helg\nska man ha en butelj,\nsom aldrig nånsin man får korka.\n\nFör julen vi i kväll,\ntar glaset med ett »hell»,\noch det bör höras till Mallorca,\natt det är jul igen,\nnu är det kul, min vän,\nför halsen den får inte torka."
-  },
-  {
-  "name": "Nu har vi sprit",
-  "melody": "Nu har vi ljus här i vårt hus",
-  "key": "G",
-  "note": "D4",
-  "text": "Nu har vi sprit, brunröd och vit\nsnapsar på bordet\nhopp-tra-la-la-hick!\nFlaskor i ring dansar omkring,\ndansar omkring.\nNäsan lyser röd och grann i centrum\novanför det hål, som skall bli väntrum\nför den nubbe, som varje snubbe,\npå denna julfest vill ha."
   },
   {
   "name": "Ser du stjärnan",
@@ -392,7 +392,7 @@ const songs = [
   },
 ];
 
-songs.sort((a, b) => a.name.localeCompare(b.name));
+songs.sort((a, b) => a.name.localeCompare(b.name, 'sv'));
 
 // --- Pitch playback (Web Audio, no files) ---
 const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
