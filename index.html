@@ -192,8 +192,12 @@ li a:hover, li a:focus-visible {
   }
 }
 
-.hidden {
-  visibility: hidden;
+#app-icon {
+  float: left;
+  font-size: 26px;
+  height: 50px;
+  text-align: center;
+  width: 50px;
 }
 
 .pitch {
@@ -240,12 +244,13 @@ li a:hover, li a:focus-visible {
 </head>
 <body>
 <div id="top-bar">
-  <button id="back-button" class="hidden" type="button" aria-label="Tillbaka till låtlistan">
+  <button id="back-button" hidden type="button" aria-label="Tillbaka till låtlistan">
     <svg class="material-icon" aria-hidden="true" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
       <path d="M0 0h24v24H0z" fill="none"></path>
       <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path>
     </svg>
   </button>
+  <span id="app-icon" aria-hidden="true">🎄</span>
   <h1>Segersvärds Sånghäfte</h1>
 </div>
 <div class="page" style="transform: translateY(100vh)">
@@ -458,6 +463,7 @@ chordButton.addEventListener('click', () => play(chordButton, chord(currentPitch
 const list = document.querySelector('#song-list');
 const songView = document.querySelector('#song');
 const backButton = document.querySelector('#back-button');
+const appIcon = document.querySelector('#app-icon');
 const listScroll = { y: 0 };
 
 function slug(name) {
@@ -479,7 +485,8 @@ songs.forEach(song => {
 function showList() {
   songView.style.display = 'none';
   list.style.display = '';
-  backButton.classList.add('hidden');
+  backButton.hidden = true;
+  appIcon.hidden = false;
   document.title = 'Segersvärds Sånghäfte';
   window.scrollTo(0, listScroll.y);
 }
@@ -511,7 +518,8 @@ function showSong({name, melody, key, note, text}) {
       lyrics.appendChild(document.createTextNode(part));
     }
   });
-  backButton.classList.remove('hidden');
+  backButton.hidden = false;
+  appIcon.hidden = true;
   document.title = name + ' – Segersvärds Sånghäfte';
   window.scrollTo(0, 0);
 }
